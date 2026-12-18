@@ -1,0 +1,51 @@
+name: deploy
+
+# A fake deploy plus the post-deploy smoke run. Service repos call this workflow.
+# The smoke job only runs for a real deploy to the demo environment, and only when the caller asks for it.
+
+on:
+  workflow_call:
+    inputs:
+      serviceName:
+        required: true
+        type: string
+      operation:
+        description: Predeploy or Deploy.
+        required: false
+        type: string
+        default: Deploy
+      environment:
+        required: true
+        type: string
+      runSmoke:
+        description: After a successful Deploy, run @<serviceName>.Smoke in the automation repo.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pretend to deploy
+        env:
+          SERVICE: ${{ inputs.serviceName }}
+          OPERATION: ${{ inputs.operation }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          echo "$OPERATION $SERVICE to $ENVIRONMENT"
+          sleep 5
+          echo "done"
+
+  smoke:
+    needs: deploy
+    if: ${{ inputs.runSmoke && inputs.operation == 'Deploy' && inputs.environment == 'demo' }}
+    uses: YOUR_GITHUB_USERNAME/qa-demo-automation/.github/workflows/smoke.yml@main
+    with:
+      serviceName: ${{ inputs.serviceName }}
+      environment: ${{ inputs.environment }}
