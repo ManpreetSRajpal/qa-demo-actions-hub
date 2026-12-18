@@ -45,7 +45,7 @@ jobs:
   smoke:
     needs: deploy
     if: ${{ inputs.runSmoke && inputs.operation == 'Deploy' && inputs.environment == 'demo' }}
-    uses: YOUR_GITHUB_USERNAME/qa-demo-automation/.github/workflows/smoke.yml@main
+    uses: ManpreetSRajpal/qa-demo-automation/.github/workflows/smoke.yml@main
     with:
       serviceName: ${{ inputs.serviceName }}
       environment: ${{ inputs.environment }}
